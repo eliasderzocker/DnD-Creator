@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { generateName, generateConcept } from '../../rules/generators';
 import type { Character, ClassDef, Skill, Species, Subclass } from '../../model/types';
 import { useBuilder, useUi } from './useBuilder';
 import { OptionPicker } from './OptionPicker';
@@ -8,12 +10,22 @@ import { SKILL_LABEL, ABILITY_LABEL } from './labels';
 const ALIGNMENTS = ['Rechtschaffen Gut', 'Neutral Gut', 'Chaotisch Gut', 'Rechtschaffen Neutral', 'Neutral', 'Chaotisch Neutral', 'Rechtschaffen Böse', 'Neutral Böse', 'Chaotisch Böse'];
 
 export function BasicsStep({ character }: { character: Character }) {
-  const { c, update } = useBuilder(character);
+  const { c, update, packs } = useBuilder(character);
   const { showAllEditions, toggle } = useUi();
+  const [concept, setConcept] = useState('');
   return (
     <div>
       <h1>Grundlagen</h1>
-      <Field label="Name"><input value={c.name} onChange={(e) => update({ name: e.target.value })} /></Field>
+      <Field label="Name">
+        <div className="row">
+          <input value={c.name} onChange={(e) => update({ name: e.target.value })} style={{ flex: 1 }} />
+          <button className="ghost" onClick={() => update({ name: generateName(findEntity('species', c.speciesId, packs)?.name) })}>🎲 Name</button>
+        </div>
+      </Field>
+      <div className="row">
+        <button className="ghost small" onClick={() => setConcept(generateConcept())}>🎲 Charakter-Idee würfeln</button>
+        {concept && <span><em>{concept}</em> <button className="ghost small" onClick={() => update({ story: { ...c.story, freeText: (c.story.freeText ? c.story.freeText + '\n' : '') + 'Konzept: ' + concept } })}>übernehmen</button></span>}
+      </div>
       <Field label="Gesinnung">
         <select value={c.alignment} onChange={(e) => update({ alignment: e.target.value })}>
           <option value="">– noch offen –</option>
