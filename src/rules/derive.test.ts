@@ -29,7 +29,7 @@ describe('deriveStats', () => {
     const c = testChar({ speciesId: 'srd_hill-dwarf', classes: [{ classId: 'srd_fighter', level: 1 }] });
     const d = deriveStats(c, packs);
     expect(d.scores.con).toBe(12);
-    expect(d.scores.wis).toBe(10);
+    expect(d.scores.wis).toBe(11);
     expect(d.speed).toBe(25);
   });
   it('unarmored AC is 10 + Dex', () => {

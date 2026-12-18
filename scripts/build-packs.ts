@@ -99,7 +99,10 @@ function mapSpecies(rows: Json[], packId: string) {
       size,
       speed,
       darkvision: dv ? Number(dv) : undefined,
-      abilityBonuses: parseAbilityBonuses(find('ability score increase')),
+      abilityBonuses: traits
+        .filter((t) => t.name.toLowerCase() === 'ability score increase')
+        .map((t) => parseAbilityBonuses(t.desc))
+        .reduce((acc: Record<string, number>, b) => { for (const [k, v] of Object.entries(b)) acc[k] = (acc[k] ?? 0) + v; return acc; }, {}),
       traits: traits
         .filter((t) => !['speed', 'size', 'ability score increase', 'age', 'alignment', 'languages'].includes(t.name.toLowerCase()))
         .map((t) => ({ name: t.name, description: clean(t.desc) })),

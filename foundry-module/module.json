@@ -1,0 +1,15 @@
+{
+  "id": "dnd-creator-importer",
+  "title": "DnD-Creator Importer",
+  "description": "Importiert Charaktere aus DnD-Creator (Export „Foundry VTT“) in das dnd5e-System und verknüpft Zauber, Gegenstände und Klassen mit deinen Compendien.",
+  "version": "1.0.0",
+  "authors": [{ "name": "DnD-Creator" }],
+  "compatibility": { "minimum": "12", "verified": "14" },
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "4.0.0" } }]
+  },
+  "esmodules": ["scripts/importer.mjs"],
+  "url": "https://github.com/eliasderzocker/DnD-Creator",
+  "manifest": "https://eliasderzocker.github.io/DnD-Creator/foundry/module.json",
+  "download": "https://eliasderzocker.github.io/DnD-Creator/foundry/dnd-creator-importer.zip"
+}
