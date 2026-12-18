@@ -15,7 +15,7 @@ export interface SettingsState {
   setModel: (m: string) => void;
 }
 
-export const DEFAULT_MODEL = 'claude-sonnet-5-5';
+export const DEFAULT_MODEL = 'claude-opus-5-5';
 
 export const useSettings = create<SettingsState>()(
   persist(
