@@ -44,7 +44,7 @@ export function editionConflicts(enabled: Pack[]): string[] {
   const out: string[] = [];
   const eds = new Set(enabled.map((p) => p.edition));
   if (eds.size > 1)
-    out.push('Du hast Pakete für 5e (2014) und 5.5e (2024) gleichzeitig aktiv. Regeln können sich widersprechen – im Builder wird pro Option die Edition angezeigt.');
+    out.push('Pakete für 5e (2014) und 5.5e (2024) sind gleichzeitig aktiv. Der Builder zeigt jedem Charakter nur Inhalte seiner Edition – unter „Grundlagen“ kannst du beide einblenden, Regeln können sich dann widersprechen.');
   const legacy = enabled.filter((p) => p.category === 'legacy');
   if (legacy.length)
     out.push(`Legacy/Noncore-Inhalte aktiv (${legacy.map((p) => p.name).join(', ')}): diese können mit den Core-Regeln kollidieren.`);
