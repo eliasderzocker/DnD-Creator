@@ -26,6 +26,7 @@ Alle Daten (Charaktere, importierte Pakete, API-Schlüssel) bleiben im lokalen S
 ## Inhalte & Lizenzen
 - Mitgelieferte Regeln stammen aus dem **System Reference Document 5.1 und 5.2** von Wizards of the Coast LLC, lizenziert unter [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode), sowie aus offen lizenzierten Werken (CC-BY-4.0 / OGL 1.0a) über die [Open5e-API](https://open5e.com). Jedes Paket zeigt seine Lizenz und Attribution in der App.
 - Geschützte Bücher (Player's Handbook, Tasha's, Xanathar's, das WoW-Quellenbuch usw.) sind **nicht** enthalten. Du kannst Inhalte, die du selbst besitzt oder die frei geteilt werden dürfen, als Paket importieren.
+- Programmcode: MIT-Lizenz ([`LICENSE`](LICENSE)). Spielinhalte: vollständige Attributionen, OGL-1.0a-Text und Copyright-Hinweise in [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md).
 - Pakete neu bauen: `npm run build-packs` (lädt aus der Open5e-API, Zwischenspeicher in `.cache/`).
 
 ## Paketformat
