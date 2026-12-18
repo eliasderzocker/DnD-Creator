@@ -61,3 +61,19 @@ describe('character file', () => {
     expect(() => parseCharacterFile('nope')).toThrow();
   });
 });
+
+describe('storage failures', () => {
+  it('rolls back and reports when a pack does not fit into browser storage', () => {
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) { if (k === 'dndc-settings' && v.includes('"hb"')) throw new DOMException('full', 'QuotaExceededError'); return orig.call(this, k, v); };
+    try {
+      const err = useSettings.getState().addPack(hb);
+      expect(err).toMatch(/zu gross|Speicher/);
+      expect(allPacks(useSettings.getState()).map((p) => p.id)).not.toContain('hb');
+      useSettings.getState().togglePack('kp-deep-magic');
+      expect(useSettings.getState().enabledPackIds).toContain('kp-deep-magic');
+    } finally {
+      Storage.prototype.setItem = orig;
+    }
+  });
+});

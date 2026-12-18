@@ -29,6 +29,19 @@ export function mergeWithCompendium(exported, compendiumData, uuid) {
   return data;
 }
 
+/** Finds a previously imported actor by reading raw flags (getFlag would throw: "dnd-creator" is not a module scope). */
+export function findExistingActor(actors, characterId) {
+  if (!characterId) return undefined;
+  return [...actors].find((a) => a.flags?.['dnd-creator']?.characterId === characterId);
+}
+
+/** Picks the best compendium entry: same name+type, preferring the character's rules edition. */
+export function pickMatch(entries, name, type, rules) {
+  const key = matchKey(name, type);
+  const hits = entries.filter((e) => e.key === key);
+  return hits.find((e) => rules && e.rules === rules) ?? hits.find((e) => !e.rules) ?? hits[0];
+}
+
 export function validateExport(json) {
   if (!json || typeof json !== 'object') return 'Die Datei enthält kein gültiges JSON-Objekt.';
   if (json.type !== 'character') return 'Erwartet wird ein Actor vom Typ "character" (Export aus DnD-Creator → "Foundry VTT").';

@@ -50,15 +50,17 @@ function components(s: Spell): string[] {
   return out;
 }
 
-function spellItem(s: Spell, packs: Pack[], prepared: boolean): Json {
+function spellItem(s: Spell, packs: Pack[], prepared: boolean, pact: boolean): Json {
   const material = /M \(([^)]*)\)/.exec(s.components)?.[1] ?? '';
   return baseItem(s, 'spell', packs, {
     level: s.level,
     school: SCHOOL[s.school.toLowerCase()] ?? '',
     properties: components(s),
     materials: { value: material, consumed: false, cost: 0, supply: 0 },
-    method: 'spell',
+    method: pact && s.level > 0 ? 'pact' : 'spell',
     prepared: s.level === 0 || prepared ? 1 : 0,
+    // dnd5e 4.x shape (ignored by 5.x, which uses method/prepared)
+    preparation: { mode: pact && s.level > 0 ? 'pact' : 'prepared', prepared: s.level === 0 || prepared },
     description: { value: html(s.description) + (s.higherLevels ? `<p><strong>At Higher Levels.</strong> ${esc(s.higherLevels)}</p>` : '') + `<p><em>${esc([s.castingTime, s.range, s.components, s.duration].filter(Boolean).join(' · '))}</em></p>` },
   });
 }
@@ -138,9 +140,15 @@ export function toFoundryActor(c: Character, packs: Pack[]): Json {
     const f = findEntity('feats', id, packs) as Feat | undefined;
     if (f) items.push(baseItem(f, 'feat', packs, { type: { value: 'feat', subtype: f.category ?? '' }, requirements: f.prerequisite ?? '' }));
   }
+  const casterDefs = c.classes.map((cl) => findEntity('classes', cl.classId, packs) as ClassDef | undefined).filter((d): d is ClassDef => !!d?.spellcasting);
+  const onlyPact = casterDefs.length > 0 && casterDefs.every((d) => d.spellcasting!.progression === 'pact');
   for (const id of c.spellIds) {
     const s = findEntity('spells', id, packs) as Spell | undefined;
-    if (s) items.push(spellItem(s, packs, true));
+    if (!s) continue;
+    // Pact if only a pact caster can cast it (or the character is a pure pact caster).
+    const castBy = casterDefs.filter((d) => s.classes.includes(d.name.toLowerCase()));
+    const pact = onlyPact || (castBy.length > 0 && castBy.every((d) => d.spellcasting!.progression === 'pact'));
+    items.push(spellItem(s, packs, true, pact));
   }
   for (const inv of c.inventory) {
     const it = findEntity('items', inv.itemId, packs) as Item | undefined;

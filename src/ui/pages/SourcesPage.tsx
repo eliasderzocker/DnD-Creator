@@ -41,11 +41,14 @@ export function SourcesPage() {
       /* importPack reports invalid JSON */
     }
     const r = importPack(text, bundledIds);
-    if (!r.ok) setMsg({ ok: false, text: r.error });
-    else {
-      settings.addPack(r.pack);
-      setMsg({ ok: true, text: `"${r.pack.name}" importiert: ${count(r.pack) || 'keine Inhalte'}` });
+    if (!r.ok) return setMsg({ ok: false, text: r.error });
+    const old = settings.importedPacks.find((p) => p.id === r.pack.id);
+    if (old && !confirm(`Es gibt bereits ein importiertes Paket mit der ID "${r.pack.id}" („${old.name}“). Ersetzen? Charaktere, die Inhalte daraus nutzen, verlieren diese evtl.`)) {
+      return setMsg({ ok: false, text: `Import abgebrochen – ändere die "id" im Paket, um beide zu behalten.` });
     }
+    const err = settings.addPack(r.pack);
+    if (err) setMsg({ ok: false, text: err });
+    else setMsg({ ok: true, text: `"${r.pack.name}" importiert: ${count(r.pack) || 'keine Inhalte'}` });
   }
 
   const cats = Object.keys(CATEGORY_LABEL) as PackCategory[];

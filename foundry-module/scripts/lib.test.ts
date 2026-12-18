@@ -31,3 +31,23 @@ it('validates exports', () => {
   expect(validateExport({ type: 'npc' })).toMatch(/character/);
   expect(validateExport(null)).toBeTruthy();
 });
+
+import { findExistingActor, pickMatch } from './lib.mjs';
+
+it('finds an existing actor without calling getFlag (scope dnd-creator is not a valid Foundry flag scope)', () => {
+  const throwing = { getFlag: () => { throw new Error('Flag scope "dnd-creator" is not valid'); } };
+  const actors = [{ ...throwing, flags: {} }, { ...throwing, flags: { 'dnd-creator': { characterId: 'c1' } }, name: 'Mira' }];
+  expect(findExistingActor(actors, 'c1')?.name).toBe('Mira');
+  expect(findExistingActor(actors, 'nope')).toBeUndefined();
+});
+
+it('prefers compendium entries of the same rules edition', () => {
+  const entries = [
+    { key: matchKey('Fireball', 'spell'), rules: '2024', ref: 'new' },
+    { key: matchKey('Fireball', 'spell'), rules: '2014', ref: 'old' },
+  ];
+  expect(pickMatch(entries, 'Fireball', 'spell', '2014')?.ref).toBe('old');
+  expect(pickMatch(entries, 'Fireball', 'spell', '2024')?.ref).toBe('new');
+  expect(pickMatch([entries[0]], 'Fireball', 'spell', '2014')?.ref).toBe('new');
+  expect(pickMatch(entries, 'Shield', 'spell', '2014')).toBeUndefined();
+});

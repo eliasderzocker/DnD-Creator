@@ -15,7 +15,7 @@ export function App() {
   if (page === 'sources') body = <SourcesPage />;
   else if (page === 'settings') body = <SettingsPage />;
   else if (page === 'char' && character && sub === 'sheet') body = <PrintSheet character={character} />;
-  else if (page === 'char' && character) body = <Builder character={character} step={sub} />;
+  else if (page === 'char' && character) body = <Builder key={character.id} character={character} step={sub} />;
   else if (page === 'char') body = <div className="page"><p>Charakter nicht gefunden.</p><a href="#/">Zur Übersicht</a></div>;
   else body = <CharactersPage />;
 

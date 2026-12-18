@@ -53,7 +53,7 @@ export function spellLimits(c: Character, packs: Pack[]): { cantrips: number; sp
     if (!sc) continue;
     const i = Math.min(20, cl.level) - 1;
     cantrips += sc.cantripsKnown?.[i] ?? 0;
-    if (sc.spellsKnown) spells += sc.spellsKnown[i];
+    if (sc.spellsKnown) spells += sc.spellsKnown[i] ?? 0;
     else {
       const casterLvl = sc.progression === 'full' ? cl.level : Math.floor(cl.level / (sc.progression === 'half' ? 2 : 3));
       if (casterLvl > 0) spells += Math.max(1, mod(scores[sc.ability]) + casterLvl);

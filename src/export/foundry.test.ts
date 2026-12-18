@@ -67,3 +67,12 @@ it('exports weapons and armor', () => {
   expect(armor.system.armor.value).toBe(11);
   expect(armor.system.type.value).toBe('light');
 });
+
+it('emits dnd5e 4.x preparation data too, and pact mode for warlock spells', () => {
+  const mm = items.find((i) => i.name === 'Magic Missile')!;
+  expect(mm.system.preparation).toEqual({ mode: 'prepared', prepared: true });
+  const w = testChar({ classes: [{ classId: 'srd_warlock', level: 1 }], spellIds: [spellId('Hellish Rebuke')] });
+  const hex = (toFoundryActor(w, packs).items as Record<string, any>[]).find((i) => i.name === 'Hellish Rebuke')!;
+  expect(hex.system.method).toBe('pact');
+  expect(hex.system.preparation.mode).toBe('pact');
+});

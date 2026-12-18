@@ -1,4 +1,4 @@
-import { mergeWithCompendium, matchKey, validateExport } from './lib.mjs';
+import { mergeWithCompendium, matchKey, validateExport, findExistingActor, pickMatch } from './lib.mjs';
 
 const MODULE_ID = 'dnd-creator-importer';
 const MATCH_TYPES = new Set(['spell', 'weapon', 'equipment', 'consumable', 'tool', 'loot', 'class', 'subclass', 'race', 'background', 'feat']);
@@ -17,28 +17,27 @@ Hooks.once('init', () => {
 });
 
 async function buildIndex() {
-  const index = new Map();
+  const entries = [];
   // Prefer world/module packs over system packs, so a user's own content wins.
   const packs = [...game.packs].filter((p) => p.documentName === 'Item').sort((a, b) => (a.metadata.packageType === 'system') - (b.metadata.packageType === 'system'));
   for (const pack of packs) {
-    const idx = await pack.getIndex({ fields: ['type'] });
+    const idx = await pack.getIndex({ fields: ['type', 'system.source.rules'] });
     for (const e of idx) {
-      const key = matchKey(e.name, e.type);
-      if (!index.has(key)) index.set(key, { pack, id: e._id, uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}` });
+      entries.push({ key: matchKey(e.name, e.type), rules: e.system?.source?.rules || '', pack, id: e._id, uuid: e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}` });
     }
   }
-  return index;
+  return entries;
 }
 
-async function resolveItems(items) {
+async function resolveItems(items, rules) {
   if (!game.settings.get(MODULE_ID, 'useCompendium')) return { items, linked: 0 };
   const withFeatures = game.settings.get(MODULE_ID, 'featuresFromCompendium');
-  const index = await buildIndex();
+  const entries = await buildIndex();
   let linked = 0;
   const out = [];
   for (const item of items) {
     const isFeature = item.flags?.['dnd-creator']?.feature;
-    const hit = MATCH_TYPES.has(item.type) && (!isFeature || withFeatures) ? index.get(matchKey(item.name, item.type)) : undefined;
+    const hit = MATCH_TYPES.has(item.type) && (!isFeature || withFeatures) ? pickMatch(entries, item.name, item.type, rules) : undefined;
     if (!hit) { out.push(item); continue; }
     const doc = await hit.pack.getDocument(hit.id);
     out.push(mergeWithCompendium(item, doc.toObject(), hit.uuid));
@@ -51,9 +50,9 @@ async function importData(json) {
   const err = validateExport(json);
   if (err) return ui.notifications.error(`DnD-Creator: ${err}`);
   const charId = json.flags?.['dnd-creator']?.characterId;
-  const existing = charId ? game.actors.find((a) => a.getFlag('dnd-creator', 'characterId') === charId) : null;
+  const existing = findExistingActor(game.actors, charId);
 
-  const { items, linked } = await resolveItems(json.items);
+  const { items, linked } = await resolveItems(json.items, json.flags?.['dnd-creator']?.edition);
   const data = { ...json, items };
 
   if (existing) {

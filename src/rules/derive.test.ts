@@ -101,3 +101,11 @@ describe('spell limits', () => {
     expect(spellLimits(testChar({ classes: [{ classId: 'srd_fighter', level: 5 }] }), packs)).toEqual({ cantrips: 0, spells: 0 });
   });
 });
+
+describe('imported classes with short tables', () => {
+  it('treats missing spellsKnown entries as 0 instead of NaN', () => {
+    const p = { ...packs[0], id: 'hb', classes: [{ ...packs[0].classes.find((c) => c.name === 'Sorcerer')!, id: 'hb_sorc', spellcasting: { ability: 'cha' as const, progression: 'full' as const, preparation: 'known' as const, cantripsKnown: [4], spellsKnown: [2] } }] };
+    const lim = spellLimits(testChar({ classes: [{ classId: 'hb_sorc', level: 3 }] }), [p]);
+    expect(lim).toEqual({ cantrips: 0, spells: 0 });
+  });
+});
